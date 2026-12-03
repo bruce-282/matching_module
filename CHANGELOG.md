@@ -5,6 +5,8 @@
 - 태그는 접두사 없이 `MAJOR.MINOR.PATCH` 입니다 (예: `0.1.1`). 이전 릴리즈 후보는 `hmma-` 접두사를
   썼습니다 (`hmma-0.1.0-rc5` 등).
 - 릴리즈는 `master` 병합 커밋에 태그합니다.
+- 실험·검증 기록은 [docs/research_notes.md](docs/research_notes.md) 에 있습니다.
+- `0.1.1` 보다 앞선 항목은 2026-12-03 에 Notion 작업 기록과 git 이력에서 옮겨 적었습니다.
 
 ---
 
@@ -103,3 +105,58 @@ NX5a HEV hood.2 템플릿 + `NX5_cycle_data/144530_NHD_574151` 캡처로 라이�
 - 정상: success, 로그 파일에 기존 Matcher 로그 전체 기록, 진단 로그 추가 없음.
 - 실제 유발: 다른 프로세스가 VRAM 22.3G 점유 → CUDA OOM 기록 + `MATCH_FAILED` 정상 반환 /
   매칭 정지 → 응답 없음 + 스택 기록 / SIGSEGV → 크래시 스택 기록.
+
+---
+
+## [hmma-0.1.0-rc5] — 2026-07-15
+
+source/target 카메라 intrinsic·extrinsic 을 명시 전달로만 받게 한 버전입니다 (`2f09bd5`).
+체크리스트는 [research_notes 3절](docs/research_notes.md#3-운영-참고--카메라-파라미터-전달-체크리스트-rc5-).
+
+### Changed (breaking)
+
+- source intrinsic 은 template 의 `path_template_intrinsic` (json) 에서만 읽습니다. 인라인 미지원.
+- target intrinsic 은 매 매칭마다 `run_pipeline(target_camera_intrinsic=<*_intrinsic.json>)` 로만 받습니다.
+- runtime extrinsic 은 `run_pipeline(target_camera_extrinsic=<4x4>)` 로만 받습니다.
+- config 인라인 / config 경로 / 자동 파일명 탐지 / camera 프레임 fallback 전부 폐기. 없으면 즉시 에러.
+- 인자명 정합: `target_camera_intrinsic` / `target_camera_extrinsic`.
+
+---
+
+## [hmma-0.1.0-rc4] — 2026-06-25
+
+### Added
+
+- `stable_depth_range` 를 방향별(L/R/U)로 켜고 끌 수 있습니다 (`a9d01ac`). 숫자(전체 공통) 또는 dict, `false` 는 그 방향 검사 skip.
+- NX5a hood.2, 캡처별 intrinsic json 로딩 (`b4342b2`).
+
+---
+
+## [hmma-0.1.0-rc3] — 2026-06-25
+
+### Added
+
+- README + rerun 시각화 문서 (`de613fa`).
+- NX4 hood.6 매칭 스크립트 `run_match.sh`, rerun `.rrd` 뷰어 스크립트 `view_rerun.sh` (`d6cdeda`).
+
+---
+
+## safe zone — 2026-06-15 ~ 2026-06-19
+
+작업 기록은 [docs/safe_zone_viz_worklog.md](docs/safe_zone_viz_worklog.md).
+
+### Added
+
+- **anchor OBB safe zone 검사 + 에러코드** (`e61d374`). `run_pipeline` 이 예외 대신 `MatchResult` 를 반환합니다. crp_core 의존 제거.
+- runtime 카메라 extrinsic 을 `run_pipeline` 인자로 전달, teaching 캘리브레이션은 캐시 (`9dc2478`).
+- rerun / correspondence 디버그 시각화, 모델 가중치 영구 보존 (`92f1c4b`).
+
+### Fixed
+
+- safe zone OBB half 계산 — 회전된 박스의 min/max 를 로컬 프레임으로 역회전한 뒤 half 산출 (`92f1c4b`).
+
+---
+
+## [hmma-baseline] — 2026-06-15
+
+배포 전 `master` 기준점 (`f1d8e5e`). 롤백 참조용.
